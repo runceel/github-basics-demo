@@ -28,7 +28,7 @@ app.MapPost("/api/todos", (Todo input) =>
         Description = input.Description,
         IsCompleted = false,
         DueDate = input.DueDate,
-        CreatedAt = DateTime.UtcNow
+        CreatedAt = DateTimeOffset.UtcNow
     };
     todos.Add(todo);
     return Results.Created($"/api/todos/{todo.Id}", todo);

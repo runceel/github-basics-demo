@@ -48,7 +48,7 @@ public class TodoApiTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task CreateTodo_WithDueDate_ReturnsDueDate()
     {
-        var dueDate = new DateTime(2026, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+        var dueDate = new DateTimeOffset(2026, 12, 31, 23, 59, 59, TimeSpan.Zero);
         var newTodo = new Todo { Title = "期限付きタスク", DueDate = dueDate };
         var response = await _client.PostAsJsonAsync("/api/todos", newTodo);
 
@@ -80,7 +80,7 @@ public class TodoApiTests : IClassFixture<WebApplicationFactory<Program>>
         var created = await createResponse.Content.ReadFromJsonAsync<Todo>();
         Assert.NotNull(created);
 
-        var dueDate = new DateTime(2026, 6, 15, 12, 0, 0, DateTimeKind.Utc);
+        var dueDate = new DateTimeOffset(2026, 6, 15, 12, 0, 0, TimeSpan.FromHours(9));
         created.DueDate = dueDate;
         var updateResponse = await _client.PutAsJsonAsync($"/api/todos/{created.Id}", created);
 
