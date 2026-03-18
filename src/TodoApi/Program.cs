@@ -27,6 +27,7 @@ app.MapPost("/api/todos", (Todo input) =>
         Title = input.Title,
         Description = input.Description,
         IsCompleted = false,
+        DueDate = input.DueDate,
         CreatedAt = DateTime.UtcNow
     };
     todos.Add(todo);
@@ -42,6 +43,7 @@ app.MapPut("/api/todos/{id}", (int id, Todo input) =>
     todo.Title = input.Title;
     todo.Description = input.Description;
     todo.IsCompleted = input.IsCompleted;
+    todo.DueDate = input.DueDate;
     return Results.Ok(todo);
 });
 

@@ -44,4 +44,50 @@ public class TodoApiTests : IClassFixture<WebApplicationFactory<Program>>
         var response = await _client.GetAsync("/api/todos/9999");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task CreateTodo_WithDueDate_ReturnsDueDate()
+    {
+        var dueDate = new DateTime(2026, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+        var newTodo = new Todo { Title = "期限付きタスク", DueDate = dueDate };
+        var response = await _client.PostAsJsonAsync("/api/todos", newTodo);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var created = await response.Content.ReadFromJsonAsync<Todo>();
+        Assert.NotNull(created);
+        Assert.Equal(dueDate, created.DueDate);
+    }
+
+    [Fact]
+    public async Task CreateTodo_WithoutDueDate_ReturnsNullDueDate()
+    {
+        var newTodo = new Todo { Title = "期限なしタスク" };
+        var response = await _client.PostAsJsonAsync("/api/todos", newTodo);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var created = await response.Content.ReadFromJsonAsync<Todo>();
+        Assert.NotNull(created);
+        Assert.Null(created.DueDate);
+    }
+
+    [Fact]
+    public async Task UpdateTodo_DueDateIsUpdated()
+    {
+        var newTodo = new Todo { Title = "更新テスト用タスク" };
+        var createResponse = await _client.PostAsJsonAsync("/api/todos", newTodo);
+        var created = await createResponse.Content.ReadFromJsonAsync<Todo>();
+        Assert.NotNull(created);
+
+        var dueDate = new DateTime(2026, 6, 15, 12, 0, 0, DateTimeKind.Utc);
+        created.DueDate = dueDate;
+        var updateResponse = await _client.PutAsJsonAsync($"/api/todos/{created.Id}", created);
+
+        Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
+
+        var updated = await updateResponse.Content.ReadFromJsonAsync<Todo>();
+        Assert.NotNull(updated);
+        Assert.Equal(dueDate, updated.DueDate);
+    }
 }
